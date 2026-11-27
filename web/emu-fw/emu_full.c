@@ -210,6 +210,7 @@ static void firmware_frame(void) {
     if (activity && !opening) stage_touch(now);
     if ((opening && activity) || now - last_frame >= 120000u) {
         last_frame = now;
+        splash_logo_frame(now, splash_started);
         const BoardView v = board_view(panel.page == PANEL_BASS ? BOARD_BASS_LINE_ROLE : panel.role);
         if (opening && !activity && !v.fault && now - splash_started < 15600000u) return;
         if (v.song != previous_song) {
