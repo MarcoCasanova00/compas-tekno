@@ -120,61 +120,6 @@ function send(m) { if (node) node.port.postMessage(m); }
 // so label order == button order: identity.
 function setButtons() { send({ type: "buttons", mask: (buttons | held) & 0x3FFF }); }
 function setKeys() { send({ type: "keys", mask: keys }); }
-// direct transport: Space = PLAY via engine command
-addEventListener("keydown", (e) => {
-  if (e.code === "Space") { e.preventDefault(); tapPlay(); }
-});
-// transport: tap the panel's own PLAY button (bit 12) — it toggles start/stop
-// exactly like the hardware. With the real audio path wired (the command
-// mailbox drains every half), no stop-then-start workaround is needed.
-let fwPlaying = false, fwTempo = 155, lastStudy = 29;
-function tapPlay() {
-  send({ type: "buttons", mask: ((buttons | held) & 0x3FFF) | (1 << 12) });
-  setTimeout(() => setButtons(), 160);
-}
-function fwStop() { send({ type: "cmd", cmd: 2, a: 0, b: 0 }); send({ type: "getstatus" }); }
-function fwPlay() { if (!fwPlaying) tapPlay(); send({ type: "getstatus" }); }
-function fwGotStatus(playing, tempo, study) {
-  fwPlaying = !!playing;
-  if (typeof study === "number" && study < 30) lastStudy = study;
-  if (typeof tempo === "number" && tempo >= 60 && tempo <= 180) {
-    fwTempo = tempo;
-    const el = document.getElementById("tempoVal");
-    if (el) el.textContent = tempo;
-  }
-}
-function fwNudgeBpm(delta) {
-  const next = Math.max(60, Math.min(180, fwTempo + delta));
-  fwTempo = next;
-  send({ type: "cmd", cmd: 9, a: next, b: 0 });
-  send({ type: "getstatus" });
-}
-setInterval(() => { if (node) send({ type: "getstatus" }); }, 1000);
-function addTransport() {
-  const bar = document.createElement("div");
-  bar.style.cssText = "display:flex;gap:8px;justify-content:center;align-items:center;margin:10px 0;grid-column:1 / -1;";
-  for (const [label, fn] of [["▶ PLAY", fwPlay]]) {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.className = "b";
-    b.onclick = fn;
-    bar.appendChild(b);
-  }
-  const t = document.createElement("span");
-  t.style.cssText = "color:#9a9aa0;font-size:12px;min-width:90px;text-align:center;";
-  t.innerHTML = 'BPM <b id="tempoVal">155</b>';
-  bar.appendChild(t);
-  // MASTER: the FM-1's volume pot — multiplies the rendered output
-  const m = document.createElement("label");
-  m.style.cssText = "display:flex;align-items:center;gap:6px;color:#9a9aa0;font-size:12px;";
-  m.innerHTML = 'MASTER <input type="range" min="0" max="150" value="100" style="width:90px">';
-  m.lastChild.addEventListener("input", (e) => send({ type: "vol", v: +e.target.value }));
-  bar.appendChild(m);
-
-  document.querySelector(".keys")?.before(bar);
-  send({ type: "getstatus" });
-}
-addTransport();
 
 // ------------------------------------------------------------------ controls
 for (const [box, roles] of [[$("kl"), [0, 1, 2]], [$("kr"), [3, 4, 5, 6]]])
