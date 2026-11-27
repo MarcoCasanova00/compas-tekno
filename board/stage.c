@@ -2,6 +2,7 @@
 #include "panel.h"
 #include "piano.h"
 #include "portrait.inc"
+#include "logo_compas.inc"
 #include "wordmark.inc"
 #include "subtitle.inc"
 #include "stage-burst.inc"
@@ -1629,6 +1630,27 @@ static unsigned stage_work(void)
     }
     if(!jobs && measurement) high_water(measurement==1?0:2,compute,transfer,done-redraw_started,pixels);
     return 1;
+}
+
+
+static unsigned splash_logo_idx;
+static void splash_logo_frame(uint32_t now, uint32_t splash_started)
+{
+    /* animate the boot logo during the splash hold: cycle the GIF frames,
+     * about 8 FPS to match the stage refresh cadence (120000u ~= 120 ms @ 24 MHz
+     * is ~5 Hz; the GIF's own 120 ms/frame ~= 8 FPS). */
+    if (now - splash_started >= 15600000u) return;     /* splash exit */
+    unsigned f = (now / 150000u) % LOGO_GIF_N;          /* ~6.6 Hz; pick a cadence that reads */
+    if (f != splash_logo_idx) {
+        splash_logo_idx = f;
+        const uint16_t *g = logo_gif_frames[f];
+        /* draw at top-right of the splash (x=208, y=78), 32x32 RGB565 */
+        lcd_window(208, 78, 239, 109);
+        for (unsigned row = 0; row < LOGO_GIF_H; row++) {
+            lcd_data(g + row * LOGO_GIF_W, LOGO_GIF_W * 2u);
+        }
+        lcd_sync();
+    }
 }
 
 static void splash(void)
