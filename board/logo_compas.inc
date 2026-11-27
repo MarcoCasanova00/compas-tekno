@@ -1,5 +1,5 @@
-wrote /tmp/logo_compas.inc; frames: 5 lines: 341 bytes/frame: 2048
-plash logo: he-is-bending-on-the-ground-and-insufflating-a-line-of-magic.gif, 32x32, 5 frames, RGB565 (16-bit), 1024 px/frame */
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Compás TEKNO boot splash logo: he-is-bending-on-the-ground-and-insufflating-a-line-of-magic.gif, 32x32, 5 frames, RGB565 (16-bit), 1024 px/frame */
 #define LOGO_GIF_N 5
 #define LOGO_GIF_W 32
 #define LOGO_GIF_H 32
